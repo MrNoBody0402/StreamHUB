@@ -1,7 +1,25 @@
 {% extends 'catalog/base.html' %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto py-2">
+<style>
+    #watch-page.wide-mode {
+        position: relative;
+        left: 50%;
+        width: calc(100vw - 2rem);
+        max-width: none;
+        transform: translateX(-50%);
+    }
+
+    #video-player-shell:fullscreen {
+        width: 100vw;
+        height: 100vh;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+        margin: 0;
+    }
+</style>
+<div id="watch-page" class="max-w-6xl mx-auto py-2">
     <!-- Back Breadcrumb Link -->
     <a href="/" class="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition duration-200 text-xs font-semibold mb-5 group">
         <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,6 +70,14 @@
             Season {{ season }} • Episode {{ episode }}
         </span>
         {% endif %}
+        {% if is_anime %}
+        <span class="px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider bg-violet-500/20 text-violet-300 border border-violet-400/35 text-[11px]">
+            {% if media_type == 'tv' %}Anime Series{% else %}Anime Movie{% endif %}
+        </span>
+        {% if anime_meta.useAbsoluteEpisode and anime_meta.episodeNumber %}
+        <span class="px-2.5 py-1 rounded-full font-medium bg-zinc-900/80 text-violet-200 border border-violet-500/25 text-[11px]">Ep #{{ anime_meta.episodeNumber }}</span>
+        {% endif %}
+        {% endif %}
 
         {% for g in details.genres %}
         <span class="hidden sm:inline-block px-2.5 py-1 rounded-full font-medium bg-white/5 text-zinc-400 border border-white/5 text-[11px]">
@@ -68,6 +94,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            {% if is_anime %}
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-zinc-950/70 border border-violet-400/30" role="group" aria-label="Anime audio language">
+                <button id="anime-sub-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {% if anime_audio == 'sub' %}bg-violet-600 text-white{% else %}text-zinc-400 hover:text-white{% endif %}" aria-pressed="{% if anime_audio == 'sub' %}true{% else %}false{% endif %}">SUB</button>
+                <button id="anime-dub-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition {% if anime_audio == 'dub' %}bg-violet-600 text-white{% else %}text-zinc-400 hover:text-white{% endif %}" aria-pressed="{% if anime_audio == 'dub' %}true{% else %}false{% endif %}">DUB</button>
+            </div>
+            {% endif %}
             {% for server in servers %}
             <button 
                 onclick="changeServer('{{ server.url }}', this)" 
@@ -81,7 +113,7 @@
     </div>
     
     <!-- Theater Player Frame Container with Ambient Glow -->
-    <div class="relative w-full aspect-video bg-black rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(225,29,72,0.25)] border border-white/10 mb-4">
+    <div id="video-player-shell" class="relative w-full aspect-video bg-black rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(225,29,72,0.25)] border border-white/10 mb-4 transition-all duration-300">
         {% if servers %}
         <iframe 
             id="video-player"
@@ -98,6 +130,17 @@
         </div>
         {% endif %}
     </div>
+    <div class="flex justify-end gap-2 mb-6">
+        <button id="wide-mode-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold glass-pill text-zinc-300 hover:text-white transition border border-white/10">🖥️ Wide Mode</button>
+        <button id="player-fullscreen-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold glass-pill text-zinc-300 hover:text-white transition border border-white/10">⛶ Fullscreen</button>
+    </div>
+
+    {% if is_anime %}
+    <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400 px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-400/20 mb-8">
+        <span class="text-violet-300 font-bold">Anime SUB / DUB:</span>
+        <span>Switch audio above or change servers if a dubbed stream is unavailable.</span>
+    </div>
+    {% endif %}
 
     {% if cast %}
     <section aria-labelledby="cast-heading" class="mb-8">
@@ -147,7 +190,7 @@
             {% for s in details.seasons %}
                 {% if s.season_number > 0 %}
                 <a 
-                    href="?season={{ s.season_number }}&episode=1" 
+                    href="?season={{ s.season_number }}&episode=1{% if is_anime %}&audio={{ anime_audio }}{% endif %}"
                     class="px-4 py-2 rounded-xl text-xs font-bold transition duration-200 border whitespace-nowrap {% if season == s.season_number %}bg-gradient-to-r from-red-600 to-rose-600 text-white border-rose-500/50 shadow-glow-sm{% else %}glass-pill text-zinc-300 hover:text-white hover:border-white/20{% endif %}"
                 >
                     Season {{ s.season_number }}
@@ -160,7 +203,7 @@
         <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
             {% for ep in episodes_list %}
             <a 
-                href="?season={{ season }}&episode={{ ep }}" 
+                href="?season={{ season }}&episode={{ ep }}{% if is_anime %}&audio={{ anime_audio }}{% endif %}"
                 class="py-2.5 text-center rounded-xl text-xs font-bold transition duration-200 border {% if episode == ep %}bg-gradient-to-r from-red-600 to-rose-600 text-white border-rose-500/50 shadow-glow-sm{% else %}glass-pill text-zinc-300 hover:text-white hover:bg-zinc-800{% endif %}"
             >
                 EP {{ ep }}
@@ -223,6 +266,8 @@
 {{ continue_watching_item|json_script:"continue-watching-item" }}
 <script>
     const currentItem = JSON.parse(document.getElementById('continue-watching-item').textContent);
+    const isAnime = {{ is_anime|yesno:"true,false" }};
+    const animeAudio = "{{ anime_audio }}";
 
     function checkWatchlistStatus() {
         const list = JSON.parse(localStorage.getItem('streamhub_watchlist') || '[]');
@@ -279,6 +324,52 @@
 
         btnElement.classList.remove('glass-pill', 'text-zinc-300');
         btnElement.classList.add('bg-gradient-to-r', 'from-red-600', 'to-rose-600', 'text-white', 'border-rose-500/50', 'shadow-glow-sm');
+    }
+
+    function setAnimeAudio(mode) {
+        try {
+            localStorage.setItem('streamhub_anime_audio', mode);
+        } catch (error) {
+            console.error('Could not save anime audio preference:', error);
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('audio', mode);
+        window.location.assign(url);
+    }
+
+    function syncPlayerModes() {
+        const page = document.getElementById('watch-page');
+        const shell = document.getElementById('video-player-shell');
+        const wideButton = document.getElementById('wide-mode-btn');
+        const fullButton = document.getElementById('player-fullscreen-btn');
+
+        wideButton?.addEventListener('click', () => {
+            const isWide = page.classList.toggle('wide-mode');
+            wideButton.textContent = isWide ? '🪟 Fit Screen' : '🖥️ Wide Mode';
+        });
+        fullButton?.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                } else if (shell.requestFullscreen) {
+                    await shell.requestFullscreen();
+                }
+            } catch (error) {
+                console.error('Could not toggle player fullscreen:', error);
+            }
+        });
+
+        document.getElementById('anime-sub-btn')?.addEventListener('click', () => setAnimeAudio('sub'));
+        document.getElementById('anime-dub-btn')?.addEventListener('click', () => setAnimeAudio('dub'));
+        if (isAnime && !new URLSearchParams(window.location.search).has('audio')) {
+            try {
+                if (localStorage.getItem('streamhub_anime_audio') === 'dub') {
+                    setAnimeAudio('dub');
+                }
+            } catch (error) {
+                console.error('Could not read anime audio preference:', error);
+            }
+        }
     }
 
     function saveContinueWatchingItem() {
@@ -375,6 +466,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         checkWatchlistStatus();
         saveContinueWatchingItem();
+        syncPlayerModes();
 
         const sentinel = document.getElementById('recommendations-sentinel');
         const retryButton = document.getElementById('recommendations-retry');

@@ -429,7 +429,9 @@
 
             const type = document.createElement('span');
             type.className = 'absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-black/70 text-rose-300 border border-white/10';
-            type.textContent = item.media_type === 'tv' ? 'TV Series' : 'Movie';
+            type.textContent = item.is_anime
+                ? (item.media_type === 'tv' ? 'Anime Series' : 'Anime Movie')
+                : (item.media_type === 'tv' ? 'TV Series' : 'Movie');
             poster.appendChild(type);
 
             const removeButton = document.createElement('button');

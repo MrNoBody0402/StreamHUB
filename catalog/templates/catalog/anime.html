@@ -1,0 +1,215 @@
+{% extends 'catalog/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-display font-black text-white flex items-center gap-2">
+                <span class="w-1.5 h-7 bg-violet-500 rounded-full"></span>
+                {% if query %}Anime search{% elif selected_genre %}{{ selected_genre|title }} Anime{% else %}Anime{% endif %}
+            </h1>
+            <p class="mt-1 ml-4 text-xs text-zinc-400">Japanese animation, movies, and series.</p>
+        </div>
+        {% if not query %}
+        <nav aria-label="Filter anime format" class="flex gap-2">
+            {% for value, label in anime_subtypes %}
+            <a href="/?type=anime{% if value != 'all' %}&subtype={{ value }}{% endif %}{% if selected_genre %}&genre={{ selected_genre|urlencode }}{% endif %}" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition {% if selected_subtype == value %}bg-violet-600/25 text-violet-200 border-violet-400/50{% else %}glass-pill text-zinc-300{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </nav>
+        {% endif %}
+    </div>
+
+    {% if query %}
+        <h2 class="text-sm font-semibold text-zinc-300 mb-4">Results for “{{ query }}”</h2>
+        {% if search_results %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+            {% for item in search_results %}
+                {% include 'catalog/_media_card.html' with item=item type=item.media_type %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16 glass-card rounded-2xl border border-white/5 text-zinc-400 text-sm">No matching anime found.</div>
+        {% endif %}
+    {% elif mode == 'anime-genre' %}
+        {% if anime_movies %}
+        <section class="mb-12">
+            <h2 class="text-xl font-display font-bold text-white mb-5 border-l-4 border-violet-500 pl-3">Anime Movies</h2>
+            <div id="movies-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+                {% for item in anime_movies %}{% include 'catalog/_media_card.html' with item=item type='movie' %}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        {% if anime_shows %}
+        <section class="mb-12">
+            <h2 class="text-xl font-display font-bold text-white mb-5 border-l-4 border-violet-500 pl-3">Anime Series</h2>
+            <div id="shows-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+                {% for item in anime_shows %}{% include 'catalog/_media_card.html' with item=item type='tv' %}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    {% else %}
+        {% if hero_item %}
+        <section class="relative w-full min-h-[360px] sm:h-[420px] rounded-2xl overflow-hidden mb-10 border border-violet-400/20 shadow-xl flex flex-col justify-end">
+            {% if hero_item.backdrop_path %}<img src="https://image.tmdb.org/t/p/original{{ hero_item.backdrop_path }}" alt="" class="absolute inset-0 w-full h-full object-cover">{% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#07080c] via-[#07080c]/60 to-transparent"></div>
+            <div class="relative z-10 p-6 sm:p-10 max-w-3xl">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-violet-600/90 text-white">Featured Anime</span>
+                <h2 class="text-3xl sm:text-5xl font-display font-black text-white mt-3 mb-3">{% if hero_item.title %}{{ hero_item.title }}{% else %}{{ hero_item.name|default:"Untitled" }}{% endif %}</h2>
+                {% if hero_item.overview %}<p class="text-zinc-300 text-sm mb-5 line-clamp-3">{{ hero_item.overview }}</p>{% endif %}
+                <a href="{% url 'watch' hero_type hero_item.id %}" class="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white font-bold px-6 py-3 rounded-xl text-xs uppercase">▶ Watch Now</a>
+            </div>
+        </section>
+        {% endif %}
+
+        <section id="continue-watching-section" class="hidden mb-10">
+            <h2 class="text-xl font-display font-bold text-white mb-4 border-l-4 border-violet-500 pl-3">Continue watching</h2>
+            <div id="continue-watching-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6"></div>
+        </section>
+
+        {% if anime_shows %}
+        <section class="mb-12">
+            <h2 class="text-xl font-display font-bold text-white mb-5 border-l-4 border-violet-500 pl-3">Popular & top-rated anime series</h2>
+            <div id="shows-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+                {% for item in anime_shows %}{% include 'catalog/_media_card.html' with item=item type='tv' %}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        {% if anime_movies %}
+        <section class="mb-12">
+            <h2 class="text-xl font-display font-bold text-white mb-5 border-l-4 border-violet-500 pl-3">Popular anime movies</h2>
+            <div id="movies-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6">
+                {% for item in anime_movies %}{% include 'catalog/_media_card.html' with item=item type='movie' %}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    {% endif %}
+
+    {% if not query %}
+    <div class="mt-10 text-center">
+        <button id="load-more-btn" type="button" onclick="loadNextPage()" class="px-8 py-3.5 rounded-2xl glass-card text-violet-300 font-bold text-xs border border-white/10 hover:border-violet-400/50 transition inline-flex items-center gap-2">
+            <span>Show More Anime</span><span id="load-spinner" class="hidden w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    let currentPage = 1;
+    let loadingMore = false;
+    let hasMore = true;
+
+    async function loadNextPage() {
+        if (loadingMore || !hasMore) return;
+        loadingMore = true;
+        const spinner = document.getElementById('load-spinner');
+        spinner?.classList.remove('hidden');
+        const params = new URLSearchParams(window.location.search);
+        params.set('page', String(++currentPage));
+        try {
+            const response = await fetch(`/?${params.toString()}`);
+            if (!response.ok) throw new Error(`Page request failed (${response.status}).`);
+            const html = await response.text();
+            const nextPage = new DOMParser().parseFromString(html, 'text/html');
+            const nextMovies = nextPage.querySelectorAll('#movies-grid > a');
+            const nextShows = nextPage.querySelectorAll('#shows-grid > a');
+            if (!nextMovies.length && !nextShows.length) {
+                hasMore = false;
+                document.getElementById('load-more-btn').textContent = 'No More Anime Available';
+            } else {
+                nextMovies.forEach(card => {
+                    let grid = document.getElementById('movies-grid');
+                    if (!grid) {
+                        grid = document.createElement('div');
+                        grid.id = 'movies-grid';
+                        grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6';
+                        document.querySelector('main .max-w-7xl')?.append(grid);
+                    }
+                    grid.append(card);
+                });
+                nextShows.forEach(card => {
+                    let grid = document.getElementById('shows-grid');
+                    if (!grid) {
+                        grid = document.createElement('div');
+                        grid.id = 'shows-grid';
+                        grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6';
+                        document.querySelector('main .max-w-7xl')?.append(grid);
+                    }
+                    grid.append(card);
+                });
+            }
+        } catch (error) {
+            console.error('Could not load more anime:', error);
+            currentPage--;
+        } finally {
+            loadingMore = false;
+            spinner?.classList.add('hidden');
+        }
+    }
+
+    function renderAnimeContinueWatching() {
+        const section = document.getElementById('continue-watching-section');
+        const grid = document.getElementById('continue-watching-grid');
+        if (!section || !grid) return;
+        try {
+            const items = JSON.parse(localStorage.getItem('streamhub_continue_watching') || '[]')
+                .filter(item => item && item.is_anime && ['movie', 'tv'].includes(item.media_type))
+                .slice(0, 8);
+            grid.replaceChildren();
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'relative group';
+                const link = document.createElement('a');
+                const params = new URLSearchParams();
+                if (item.media_type === 'tv') {
+                    params.set('season', item.season || 1);
+                    params.set('episode', item.episode || 1);
+                }
+                link.href = `/watch/${item.media_type}/${encodeURIComponent(item.id)}/${params.size ? `?${params}` : ''}`;
+                link.className = 'group';
+                const image = document.createElement('img');
+                image.src = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : '';
+                image.alt = item.title || 'Anime';
+                image.loading = 'lazy';
+                image.className = 'aspect-[2/3] w-full object-cover rounded-2xl border border-white/10';
+                const title = document.createElement('span');
+                title.className = 'mt-2 block text-xs font-bold text-zinc-200 truncate';
+                title.textContent = item.title || 'Untitled';
+                const episode = document.createElement('span');
+                episode.className = 'block text-[10px] text-zinc-400';
+                episode.textContent = item.media_type === 'tv'
+                    ? `Season ${item.season || 1} · Episode ${item.episode || 1}`
+                    : 'Anime Movie';
+                link.append(image, title, episode);
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/75 text-white hover:bg-rose-600';
+                remove.setAttribute('aria-label', `Remove ${item.title || 'anime'} from Continue Watching`);
+                remove.textContent = '×';
+                remove.addEventListener('click', () => {
+                    try {
+                        const saved = JSON.parse(localStorage.getItem('streamhub_continue_watching') || '[]');
+                        localStorage.setItem('streamhub_continue_watching', JSON.stringify(
+                            saved.filter(entry => String(entry.id) !== String(item.id) || entry.media_type !== item.media_type)
+                        ));
+                        renderAnimeContinueWatching();
+                    } catch (error) {
+                        console.error('Could not update anime watch history:', error);
+                    }
+                });
+                card.append(link, remove);
+                grid.append(card);
+            });
+            section.classList.toggle('hidden', !items.length);
+        } catch (error) {
+            console.error('Could not read anime watch history:', error);
+        }
+    }
+    document.addEventListener('DOMContentLoaded', renderAnimeContinueWatching);
+    window.addEventListener('scroll', () => {
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 600) {
+            loadNextPage();
+        }
+    });
+</script>
+{% endblock %}

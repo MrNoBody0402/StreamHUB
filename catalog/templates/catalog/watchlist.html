@@ -30,7 +30,7 @@
     <!-- Empty State -->
     <div id="empty-msg" class="hidden text-center py-20 glass-card rounded-3xl border border-white/10 p-8 max-w-xl mx-auto shadow-glass">
         <div class="w-20 h-20 rounded-2xl bg-zinc-900/80 border border-rose-500/30 flex items-center justify-center mx-auto mb-4 shadow-glow-sm p-3">
-            <img src="{% static 'catalog/logo-icon.svg' %}" class="w-14 h-14" alt="StreamHUB">
+            <img src="{% static 'catalog/icon.png' %}" class="w-14 h-14 object-contain" alt="StreamHUB">
         </div>
         <h2 class="text-xl font-display font-bold text-white mb-2">Your Watchlist is Empty</h2>
         <p class="text-zinc-400 text-xs leading-relaxed max-w-md mx-auto mb-6">
@@ -80,7 +80,7 @@
                     <!-- Media Type Pill -->
                     <div class="absolute top-2.5 left-2.5 pointer-events-none">
                         <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-black/60 backdrop-blur-md text-rose-300 border border-white/10 shadow-sm">
-                            ${item.media_type || 'movie'}
+                            ${item.is_anime ? (item.media_type === 'tv' ? 'Anime Series' : 'Anime Movie') : (item.media_type || 'movie')}
                         </span>
                     </div>
 
@@ -94,7 +94,7 @@
                     <a href="/watch/${item.media_type}/${item.id}/" class="font-bold text-xs sm:text-sm text-zinc-100 group-hover:text-rose-400 truncate block transition">
                         ${item.title}
                     </a>
-                    <span class="text-[10px] text-zinc-400 mt-0.5 block capitalize">${item.media_type || 'movie'}</span>
+                    <span class="text-[10px] text-zinc-400 mt-0.5 block capitalize">${item.is_anime ? (item.media_type === 'tv' ? 'Anime Series' : 'Anime Movie') : (item.media_type || 'movie')}</span>
                 </div>
             </div>
         `).join('');

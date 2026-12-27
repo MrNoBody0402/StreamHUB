@@ -1,13 +1,15 @@
-# StreamHub 🎬🍿
+# StreamHUB Browser v1.1.0 🎬🍿
 
-StreamHub is a modern, responsive web application for exploring trending movies, popular TV series, genre-based catalogs, and detailed actor profiles. Built with a Django backend and styled using Tailwind CSS, it seamlessly integrates with the TMDB (The Movie Database) API to deliver continuous title browsing, dynamic multi-server streaming embed options, and a client-side watchlist.
+StreamHUB Browser is the browser-based companion to the StreamHUB Windows desktop app. It stays a regular Django website: run the development server and use StreamHUB in your desktop browser. Both projects are aligned to version **1.1.0**.
 
 ---
 
 ## 🌟 Key Features
 
 - **Dynamic Content Filtering:** Switch seamlessly between **All Content**, **Movies Only**, and **TV Series Only** directly from the home dashboard.
-- **Genre & Search Browsing:** Filter content by genres (Action, Comedy, Sci-Fi, Horror, Animation, etc.) or search for specific titles using real-time query handling.
+- **Anime Catalog:** Browse Japanese anime series and movies, top-rated titles, and anime-specific genres; filter results by series or movie.
+- **Anime Playback:** Use AniList title matching, multiple anime stream providers, and persistent SUB/DUB audio preference.
+- **Genre & Search Browsing:** Filter content with movie-, TV-, and anime-specific genres, or search titles with live suggestions.
 - **Hero Title Showcase:** Highlights top trending titles with high-resolution backdrops and direct watch access.
 - **Continuous / Infinite Scrolling:** Dynamically loads additional title pages as the user scrolls without requiring manual page reloads.
 - **Interactive Watch Page & Multi-Server Streaming:**
@@ -16,7 +18,12 @@ StreamHub is a modern, responsive web application for exploring trending movies,
   - Complete media overview and rating stats.
 - **Actor & Crew Profiles:** Detailed actor biography, department information, and a grid of top-rated known works.
 - **Local Watchlist:** Save favorite movies and TV shows directly to your browser's local storage for easy access later.
+- **Continue Watching:** Keep a browser-local history of recently opened movies, shows, and anime, including the last selected season and episode.
+- **Theater Controls:** Expand the player with Wide Mode or use the browser's Fullscreen API.
 - **Modern Glassmorphic UI:** Clean, dark-mode design with smooth animations, ambient light accents, and responsive layout built with Tailwind CSS.
+- **Updated Browser Branding:** Uses the supplied StreamHUB icon and banner for the site favicon, navigation, and empty-watchlist state.
+
+The browser version does not include Electron packaging, Windows app auto-updates, app-data storage, or the desktop app's network-level anti-ad shield. Browser pop-up behavior is controlled by the browser, not this website.
 
 ---
 
@@ -54,6 +61,7 @@ StreamHub is a modern, responsive web application for exploring trending movies,
 - **External API:** TMDB (The Movie Database) API
 - **Database:** SQLite3 (Django Default)
 - **State Management:** Client-Side Browser `localStorage` (Watchlist)
+- **Anime Metadata:** AniList GraphQL API
 
 ---
 
@@ -136,15 +144,21 @@ StreamHUB/
 │   ├── templates/                    # HTML Templates
 │   │   └── catalog/
 │   │       ├── actor.html            # Actor profile & filmography view
+│   │       ├── anime.html            # Anime catalog and genre filters
+│   │       ├── _media_card.html      # Reusable anime title card
 │   │       ├── base.html             # Main layout with header & navigation
 │   │       ├── home.html             # Dashboard with filters & grid layout
 │   │       ├── watch.html            # Embed video player & episode loader
 │   │       └── watchlist.html        # Client-side saved titles page
 │   │
+│   ├── static/catalog/               # Browser favicon, icon, and banner assets
+│   │   ├── icon.png
+│   │   └── icon_banner.png
 │   ├── admin.py                      # Admin configuration
 │   ├── apps.py                       # App configuration
+│   ├── context_processors.py         # Type-aware navigation genres
 │   ├── models.py                     # Data models
-│   ├── services.py                   # TMDB API functions
+│   ├── services.py                   # TMDB and AniList data services
 │   ├── tests.py                      # Tests
 │   ├── urls.py                       # Application URL routing
 │   └── views.py                      # View logic & context rendering
